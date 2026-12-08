@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-AU">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -50,6 +50,7 @@
         <div id="clock" class="cz" style="font-size: 116px; line-height: 1; font-weight: 500"></div>
       </div>
       <div id="weather" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"></div>
+      <div id="wxline"></div>
       <div id="drive"></div>
       <div id="binsTonight"></div>
       <div style="display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; overflow: hidden">
@@ -72,8 +73,8 @@
         </div>
       </div>
       <div class="row" style="gap: 14px; align-items: stretch">
-        <div id="bus" class="box" style="width: 236px; flex: none; padding: 16px 18px; border-radius: 14px; display: flex; flex-direction: column; gap: 6px"></div>
-        <div id="diesel" class="box grow" style="padding: 16px 18px; border-radius: 14px; display: flex; flex-direction: column; gap: 6px"></div>
+        <div id="trains" class="box" style="width: 300px; flex: none; padding: 16px 18px; border-radius: 14px; display: flex; flex-direction: column; gap: 6px"></div>
+        <div id="fuel" class="box grow" style="padding: 16px 18px; border-radius: 14px; display: flex; flex-direction: column; gap: 6px"></div>
       </div>
     </section>
   </div>
@@ -160,21 +161,21 @@ function svgFallback(n, c, s) { return svg(n, c, s); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function $(id) { return document.getElementById(id); }
 
-// ------------------------------------------------------------ time helpers (London)
+// ------------------------------------------------------------ time helpers (Sydney)
 function parts(ms) {
-  var f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'long', day: 'numeric', month: 'long',
-    year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: false });
+  var f = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', weekday: 'long', day: 'numeric', month: 'long',
+    year: 'numeric', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' });
   var o = {};
   f.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; });
   o.h = Number(o.hour) % 24; o.m = Number(o.minute);
   return o;
 }
 function dayKey(ms) { var p = parts(ms); return p.year + '-' + p.month + '-' + p.day; }
-function isoKey(ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }); }
+function isoKey(ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' }); }
 function hm(ms) { var p = parts(ms); return p.h + ':' + (p.m < 10 ? '0' : '') + p.m; }
 function short(ms) {
-  return new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short',
-    hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', '');
+  return new Date(ms).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short', day: 'numeric', month: 'short',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).replace(/,/g, '');
 }
 function minutesOfDay(ms) { var p = parts(ms); return p.h * 60 + p.m; }
 
@@ -187,7 +188,6 @@ function weatherIcon(w) {
   if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
   if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return 'rain';
   if (c === 45 || c === 48) return 'fog';
-  if (w.temp <= 0 && c <= 3) return 'frost';
   if (c <= 1) return w.isDay ? 'sun' : 'moon';
   return 'cloud';
 }
@@ -199,7 +199,6 @@ function weatherWord(w) {
   if (c >= 61 && c <= 67) return 'Rain';
   if (c >= 51 && c <= 57) return 'Drizzle';
   if (c === 45 || c === 48) return 'Fog';
-  if (w.temp <= 0) return 'Frost';
   if (c === 0) return 'Clear';
   if (c <= 2) return 'Partly cloudy';
   return 'Cloudy';
@@ -228,9 +227,9 @@ function render() {
 
   // Sections switched off in Config.gs
   var show = DATA.show || {};
-  $('bus').style.display = show.bus === false ? 'none' : 'flex';
-  $('diesel').style.display = show.fuel === false ? 'none' : 'flex';
-  $('bus').style.flex = show.fuel === false ? '1' : '';
+  $('trains').style.display = show.trains === false ? 'none' : 'flex';
+  $('fuel').style.display = show.fuel === true ? 'flex' : 'none';
+  $('trains').style.flex = show.fuel === true ? '' : '1';
   $('f1').style.display = show.f1 === false ? 'none' : '';
 
   // Weather
@@ -247,8 +246,9 @@ function render() {
   renderToday(now, mins);
   renderF1(now);
   renderWeek(now);
-  renderBus(now);
-  renderDiesel();
+  renderTrains(now);
+  renderFuel();
+  renderWxLine(now, mins);
   parchBg();
 }
 
@@ -257,9 +257,9 @@ function renderDrive(now) {
   if (!d || d.off || d.liveMin == null) { el.innerHTML = ''; return; }
   var alert = !!d.change;
   var morning = d.which === 'morning';
-  var roads = morning ? 'M4 · A419 · A420' : 'A420 · A419 · M4';
+  var via = (d.usual && d.usual.summary) || (d.alt && d.alt.summary) || 'fastest route';
   var sub = alert ? (d.change.reason + ' · via ' + d.change.via) :
-    ('via ' + roads + (d.delayMin > 1 ? ' · ' + d.delayMin + ' min slower than usual' : ' · normal traffic'));
+    ('via ' + via + (d.delayMin > 1 ? ' · ' + d.delayMin + ' min slower than usual' : ' · normal traffic'));
   var note = [];
   if (d.frost != null) note.push('Frost ' + d.frost + '°: scrape the car (+5 min)');
   if (d.sentAt) note.push('new route sent to ' + person('commuter').name + '’s phone ' + d.sentAt);
@@ -267,7 +267,7 @@ function renderDrive(now) {
     '<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-radius: 12px; ' +
       (alert ? 'border: 2px solid #D9574C; background: #2A1B2A' : 'border: 1px solid #4A4466') + '">' +
     '<div class="row" style="gap: 14px">' +
-      '<span class="badge" style="background: #F3DDE7">' + svg('cat', '#B03A6F', 24) + '</span>' +
+      '<span class="badge" style="background: #F3DDE7">' + svg(person('commuter').icon, person('commuter').color, 24) + '</span>' +
       '<div class="grow" style="display: flex; flex-direction: column">' +
         '<span style="font-size: 19px; font-weight: 500">' + esc(d.title) + (alert ? ' · new route' : '') + '</span>' +
         '<span style="font-size: 15px; color: ' + (alert ? '#F2B3AC' : '#A9A2C6') + '">' + esc(sub) + '</span></div>' +
@@ -314,7 +314,7 @@ function renderToday(now, mins) {
        rows.push(evRow(e.title, pp.name, e.allDay ? 'All day' : hm(e.start), pp.color, pp.tint, pp.icon));
      });
   var tea = (DATA.dinners || {})[isoKey(now)];
-  if (tea && mins < 21 * 60) rows.push(evRow(tea, 'Tonight\'s dinner', 'Tea', '#8A6A3A', '#EFE4C6', 'dinner'));
+  if (tea && mins < 21 * 60) rows.push(evRow(tea, 'Tonight\'s dinner', 'Dinner', '#8A6A3A', '#EFE4C6', 'dinner'));
   if (!rows.length) rows.push('<div class="muted" style="font-size: 19px; font-style: italic; padding: 6px 2px">Nothing else planned today</div>');
   $('today').innerHTML = rows.slice(0, 4).join('');
 }
@@ -329,7 +329,7 @@ function renderF1(now) {
     count = d > 0 ? d + 'd ' + h + 'h' : h + 'h ' + m + 'm';
   }
   var line = (f.sprint ? 'Sprint ' + short(f.sprint) + ' · ' : '') +
-             (f.qualifying ? 'Qualifying ' + short(f.qualifying) + ' · ' : '') + 'Race ' + short(f.race) + ' (UK)';
+             (f.qualifying ? 'Qualifying ' + short(f.qualifying) + ' · ' : '') + 'Race ' + short(f.race);
   el.innerHTML = '<div class="box row" style="gap: 14px; padding: 10px 18px; border-radius: 14px">' +
     '<span class="badge" style="width: 38px; height: 38px; background: #DCEBDF">' + svg('car', '#2E7D4F', 24) + '</span>' +
     '<div class="grow" style="display: flex; flex-direction: column">' +
@@ -360,7 +360,7 @@ function renderWeek(now) {
   }
   $('week').innerHTML = html;
   $('weekRange').textContent = first.day + ' – ' + last.day + ' ' + last.month;
-  var ppl = ['owner', 'commuter', 'family'];
+  var ppl = DATA.commuterCal ? ['owner', 'commuter', 'family'] : ['owner', 'family'];
   $('legend').innerHTML = ppl.map(function (k) {
     var pp = person(k);
     return '<span class="row" style="gap: 6px">' + svg(pp.icon, pp.color, 18, 2) + esc(pp.name) + '</span>';
@@ -369,40 +369,58 @@ function renderWeek(now) {
   $('notices').textContent = n.length ? 'Notices: ' + n.slice(0, 3).join(' · ') : '';
 }
 
-function renderBus(now) {
-  var b = DATA.bus, head = '<div class="row" style="gap: 8px">' + svg('bus', '#C9B37E', 20, 1.6) +
-    '<span class="cz" style="font-size: 12px; letter-spacing: .2em; color: #C9B37E">NEXT BUS</span></div>';
+function renderTrains(now) {
+  var t = DATA.trains, head = '<div class="row" style="gap: 8px">' + svg('bus', '#C9B37E', 20, 1.6) +
+    '<span class="cz" style="font-size: 12px; letter-spacing: .2em; color: #C9B37E">' + esc(String(DATA.trainStation || 'Station').toUpperCase()) + ' TRAINS</span></div>';
   var body;
-  if (!b) body = '<span class="muted">Bus times unavailable</span>';
-  else if (b.missingKey) body = '<span class="muted" style="font-size: 16px">Add your TransportAPI keys and bus stop to show the next bus</span>';
+  if (!t) body = '<span class="muted">Train times unavailable</span>';
+  else if (t.missingKey) body = '<span class="muted" style="font-size: 16px">Add your Transport NSW key to show train times</span>';
   else {
-    var next = (b.departures || []).filter(function (d) { return d.time > now - 30000; })[0];
-    if (!next) body = '<span class="muted" style="font-size: 16px">No more buses listed today</span>';
-    else {
-      var wait = Math.round((next.time - now) / 60000);
-      body = '<div class="row" style="align-items: baseline; gap: 10px"><span class="cz" style="font-size: 34px; line-height: 1">' +
-        hm(next.time) + '</span><span style="font-size: 17px; color: #E0A84A">' + (wait <= 1 ? 'due' : 'in ' + wait + ' min') + '</span></div>' +
-        '<span style="font-size: 16px">Bus ' + esc(next.line) + ' to ' + esc(next.destination || 'Town') + '</span>' +
-        '<span class="muted" style="font-size: 14px">' + (DATA.busStop ? 'from ' + esc(DATA.busStop) + ' · ' : '') + (next.live ? 'live' : 'timetable') + '</span>';
-    }
+    var list = (t.departures || []).filter(function (d) { return d.time > now - 30000; }).slice(0, 3);
+    if (!list.length) body = '<span class="muted" style="font-size: 16px">No more trains listed</span>';
+    else body = list.map(function (d, i) {
+      var wait = Math.round((d.time - now) / 60000);
+      var late = d.delayMin > 1 ? ' <span style="color: #E0A84A; font-size: 13px">+' + d.delayMin + '</span>' : '';
+      return '<div class="row" style="gap: 10px; align-items: baseline">' +
+        '<span class="cz" style="font-size: ' + (i ? 20 : 30) + 'px; line-height: 1">' + hm(d.time) + '</span>' +
+        '<span style="font-size: ' + (i ? 14 : 16) + 'px; color: #E0A84A">' + (wait <= 1 ? 'due' : wait + ' min') + late + '</span>' +
+        '<span class="muted grow" style="font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right">' +
+        esc(d.line) + ' ' + esc(d.destination) + (d.platform ? ' · P' + esc(d.platform) : '') + '</span></div>';
+    }).join('');
   }
-  $('bus').innerHTML = head + body;
+  $('trains').innerHTML = head + body;
 }
 
-function renderDiesel() {
-  var f = DATA.diesel, head = '<div class="row" style="gap: 8px">' + svg('fuel', '#C9B37E', 20, 1.6) +
-    '<span class="cz" style="font-size: 12px; letter-spacing: .2em; color: #C9B37E">CHEAPEST ' + esc(String(DATA.fuelLabel || 'Diesel').toUpperCase()) + ' NEARBY</span></div>';
+function renderFuel() {
+  var f = DATA.fuel, head = '<div class="row" style="gap: 8px">' + svg('fuel', '#C9B37E', 20, 1.6) +
+    '<span class="cz" style="font-size: 12px; letter-spacing: .2em; color: #C9B37E">CHEAPEST ' + esc(String(DATA.fuelLabel || 'U91').toUpperCase()) + ' NEARBY</span></div>';
   var body;
   if (!f) body = '<span class="muted">Fuel prices unavailable</span>';
-  else if (f.missingKey) body = '<span class="muted" style="font-size: 16px">Add your Fuel Finder keys to show fuel prices</span>';
+  else if (f.missingKey) body = '<span class="muted" style="font-size: 16px">Add your NSW FuelCheck keys to show fuel prices</span>';
   else body = (f.stations || []).map(function (s, i) {
     return '<div class="row" style="gap: 12px; align-items: baseline; font-size: 17px">' +
       '<span class="cz" style="font-size: 13px; color: #C9B37E; width: 14px">' + (i + 1) + '</span>' +
       '<span class="grow" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">' + esc(s.name) + (s.area ? ' · ' + esc(s.area) : '') + '</span>' +
-      '<span class="muted" style="font-size: 14px">' + s.miles + ' mi</span>' +
-      '<span class="cz" style="font-size: 20px; width: 78px; text-align: right">' + s.price.toFixed(1) + 'p</span></div>';
+      (s.km != null ? '<span class="muted" style="font-size: 14px">' + s.km + ' km</span>' : '') +
+      '<span class="cz" style="font-size: 20px; width: 78px; text-align: right">' + s.price.toFixed(1) + 'c</span></div>';
   }).join('');
-  $('diesel').innerHTML = head + body;
+  $('fuel').innerHTML = head + body;
+}
+
+// Rain chance and UV for the first weather place (Open-Meteo daily values, no key).
+function uvWord(u) { return u >= 11 ? 'Extreme' : u >= 8 ? 'Very high' : u >= 6 ? 'High' : 'Moderate'; }
+function renderWxLine(now, mins) {
+  var w = DATA.weather && DATA.weather[0], bits = [];
+  if (w && w.rainPct != null && w.rainPct >= 20) {
+    bits.push(svg('rain', '#9FC7E8', 20) + '<span>Rain ' + Math.round(w.rainPct) + '% today' +
+      (w.rainMm >= 0.5 ? ' · ' + (Math.round(w.rainMm * 10) / 10) + ' mm' : '') + '</span>');
+  }
+  var sunsetMin = w && w.sunset ? Number(w.sunset.substr(11, 2)) * 60 + Number(w.sunset.substr(14, 2)) : 1080;
+  if (w && w.uv != null && w.uv >= 3 && mins < sunsetMin) {
+    bits.push(svg('sun', '#E0A84A', 20) + '<span>UV ' + Math.round(w.uv) + ' ' + uvWord(w.uv) + ' · hat, sunscreen, shade</span>');
+  }
+  $('wxline').innerHTML = bits.length ? '<div class="row" style="gap: 18px; flex-wrap: wrap; padding: 8px 14px; border: 1px solid #4A4466; border-radius: 12px; font-size: 16px">' +
+    bits.map(function (b) { return '<span class="row" style="gap: 8px">' + b + '</span>'; }).join('') + '</div>' : '';
 }
 
 // ------------------------------------------------------------ night mode
@@ -436,10 +454,6 @@ function renderNight(now, p) {
   if (DATA && DATA.bins && (DATA.bins.tonight || (minutesOfDay(now) < NIGHT_TO && DATA.bins.today))) {
     var b = DATA.bins.tonight || DATA.bins.today;
     info.push(svg('bin', '#A9A2C6', 18) + '<span>Bins out tonight: ' + esc(b.label.toLowerCase()) + '</span>');
-  }
-  if (DATA && DATA.weather && DATA.weather[0]) {
-    var low = nextMorningLow(DATA.weather[0], now);
-    if (low != null && low <= 3) info.push(svg('frost', '#A9A2C6', 18) + '<span>Frost likely by morning (' + Math.round(low) + '°)</span>');
   }
   if (DATA && DATA.calendar) {
     var tomorrow = dayKey(now + (minutesOfDay(now) >= NIGHT_FROM ? 864e5 : 0));
