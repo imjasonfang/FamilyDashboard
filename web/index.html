@@ -3,51 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-  html, body { margin: 0; height: 100%; background: #1C1A2E; overflow: hidden; }
-  body { font-family: 'EB Garamond', Georgia, serif; color: #F3E9D2; -webkit-font-smoothing: antialiased; }
-  .cz { font-family: Cinzel, Georgia, serif; }
+  :root, body.dark {
+    --bg: #0A0E17; --bg2: #101626; --surface: #151C2E; --surface2: #1B2438; --border: #263049;
+    --text: #F1F5F9; --text2: #CBD5E1; --muted: #8A97AE; --accent: #5EB8FF; --accent2: #7C9CFF;
+    --warn: #F5B544; --alertbg: #3A1D26; --alertline: #F0645A; --alerttext: #FCA5A5;
+    --chiptext: #0F172A; --chipsub: #475569; --divider: #222B42; --shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  body.light {
+    --bg: #EEF2F8; --bg2: #E6ECF5; --surface: #FFFFFF; --surface2: #F5F8FC; --border: #DDE4EF;
+    --text: #0F172A; --text2: #334155; --muted: #64748B; --accent: #2563EB; --accent2: #4F46E5;
+    --warn: #B7791F; --alertbg: #FEECEC; --alertline: #DC2626; --alerttext: #B91C1C;
+    --chiptext: #0F172A; --chipsub: #475569; --divider: #E5EAF2; --shadow: 0 6px 20px rgba(15,23,42,.08);
+  }
+  html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
+  body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+  .cz { font-family: 'Inter', system-ui, sans-serif; font-weight: 600; letter-spacing: -.01em; }
   #stage { width: 1280px; height: 800px; transform-origin: 0 0; position: absolute; left: 0; top: 0; }
-  #day { box-sizing: border-box; width: 1280px; height: 800px; padding: 28px 32px; display: flex; gap: 28px; }
-  .col-l { width: 500px; flex: none; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  #day { box-sizing: border-box; width: 1280px; height: 800px; padding: 28px 32px; display: flex; gap: 28px; background: linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%); }
+  .col-l { width: 500px; flex: none; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
   .col-r { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-  .label { font-family: Cinzel, serif; letter-spacing: .28em; color: #C9B37E; font-size: 15px; }
-  .muted { color: #A9A2C6; }
-  .box { border: 1px solid #4A4466; border-radius: 12px; }
+  .label { font-weight: 600; letter-spacing: .14em; color: var(--accent); font-size: 13px; }
+  .muted { color: var(--muted); }
+  .box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
   .row { display: flex; align-items: center; }
   .grow { flex: 1; min-width: 0; }
-  .badge { display: flex; width: 40px; height: 40px; flex: none; border-radius: 999px; align-items: center; justify-content: center; }
-  .parch { background-color: #F1E6CC; background-size: cover; background-position: center; color: #2A2118; }
-  .ev { display: flex; gap: 16px; align-items: center; padding: 9px 18px; border-radius: 12px; }
-  .ev .t { font-size: 22px; font-weight: 500; line-height: 1.15; }
-  .ev .w { font-size: 15px; color: #5C4A33; }
-  .ev .time { font-family: Cinzel, serif; font-size: 20px; }
-  .chip { display: inline-flex; gap: 8px; align-items: center; padding: 5px 12px 5px 8px; border-radius: 999px; font-size: 17px; margin: 3px 8px 3px 0; }
-  .chip .ct { color: #5C4A33; }
-  .chip .cn { font-weight: 500; }
-  .wk { display: flex; gap: 16px; align-items: center; padding: 6px 0; border-top: 1px solid #D8C9A6; min-height: 40px; }
+  .badge { display: flex; width: 40px; height: 40px; flex: none; border-radius: 12px; align-items: center; justify-content: center; }
+  .parch { background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .ev { display: flex; gap: 14px; align-items: center; padding: 10px 16px; border-radius: 14px; }
+  .ev .t { font-size: 19px; font-weight: 600; line-height: 1.2; }
+  .ev .w { font-size: 14px; color: var(--muted); }
+  .ev .time { font-size: 17px; font-weight: 600; color: var(--accent); }
+  .chip { display: inline-flex; gap: 8px; align-items: center; padding: 5px 12px 5px 8px; border-radius: 999px; font-size: 15px; margin: 3px 8px 3px 0; color: var(--chiptext); }
+  .chip .ct { color: var(--chipsub); font-size: 13px; }
+  .chip .cn { font-weight: 600; }
+  .wk { display: flex; gap: 16px; align-items: center; padding: 6px 0; border-top: 1px solid var(--divider); min-height: 40px; }
   .wk .d { width: 76px; flex: none; display: flex; align-items: baseline; gap: 8px; }
-  .wk .dow { font-family: Cinzel, serif; font-size: 13px; letter-spacing: .18em; color: #5C4A33; }
-  .wk .dn { margin-left: auto; flex: none; display: flex; align-items: center; gap: 6px; font-style: italic; font-size: 17px; color: #6B5636; padding-left: 12px; max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wk .num { font-family: Cinzel, serif; font-size: 22px; font-weight: 700; }
+  .wk .dow { font-size: 12px; font-weight: 600; letter-spacing: .12em; color: var(--muted); }
+  .wk .dn { margin-left: auto; flex: none; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); padding-left: 12px; max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wk .num { font-size: 22px; font-weight: 700; }
+  .ap { font-size: .32em; font-weight: 600; letter-spacing: .06em; margin-left: .25em; color: var(--muted); }
   .hidden { display: none !important; }
-  #night { position: absolute; inset: 0; width: 1280px; height: 800px; background: #0E0C1C; color: #A9A2C6; overflow: hidden; }
+  #night { position: absolute; inset: 0; width: 1280px; height: 800px; background: #05070D; color: #64748B; overflow: hidden; }
   .star { position: absolute; border-radius: 999px; animation: tw 6s ease-in-out infinite; }
-  @keyframes tw { 0%, 100% { opacity: .25 } 50% { opacity: .85 } }
+  @keyframes tw { 0%, 100% { opacity: .2 } 50% { opacity: .7 } }
 </style>
 </head>
-<body>
+<body class="dark">
 <div id="stage">
 
   <div id="day">
     <section class="col-l">
       <div>
         <div class="row" style="justify-content: space-between; align-items: baseline">
-          <span id="date" class="cz" style="font-size: 16px; letter-spacing: .32em; color: #C9B37E"></span>
+          <span id="date" class="cz" style="font-size: 14px; font-weight: 600; letter-spacing: .18em; color: var(--accent)"></span>
           <span id="battery" class="muted" style="font-size: 14px"></span>
         </div>
-        <div id="clock" class="cz" style="font-size: 116px; line-height: 1; font-weight: 500"></div>
+        <div id="clock" class="cz" style="font-size: 120px; line-height: 1; font-weight: 600; letter-spacing: -.04em"></div>
       </div>
       <div id="weather" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"></div>
       <div id="wxline"></div>
@@ -61,15 +75,15 @@
 
     <section class="col-r">
       <div id="f1"></div>
-      <div id="weekPanel" class="parch" style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 18px 28px 18px 40px; border-radius: 16px; min-height: 0">
+      <div id="weekPanel" class="parch" style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 18px 28px; border-radius: 16px; min-height: 0">
         <div class="row" style="justify-content: space-between; align-items: baseline">
-          <h2 class="cz" style="margin: 0; font-size: 24px; font-weight: 700">The Week Ahead</h2>
-          <span id="weekRange" style="font-size: 16px; font-style: italic; color: #5C4A33"></span>
+          <h2 class="cz" style="margin: 0; font-size: 22px; font-weight: 700">The Week Ahead</h2>
+          <span id="weekRange" style="font-size: 16px; color: var(--muted)"></span>
         </div>
         <div id="week" style="flex: 1; overflow: hidden"></div>
-        <div class="row" style="gap: 20px; padding-top: 10px; border-top: 1px solid #D8C9A6; font-size: 16px">
+        <div class="row" style="gap: 20px; padding-top: 10px; border-top: 1px solid var(--divider); font-size: 16px">
           <span id="legend" class="row" style="gap: 20px"></span>
-          <span id="notices" style="margin-left: auto; color: #5C4A33; text-align: right"></span>
+          <span id="notices" style="margin-left: auto; color: var(--muted); text-align: right"></span>
         </div>
       </div>
       <div class="row" style="gap: 14px; align-items: stretch">
@@ -82,12 +96,12 @@
   <div id="night" class="hidden">
     <div id="stars"></div>
     <div style="position: absolute; left: 0; right: 0; top: 190px; display: flex; flex-direction: column; align-items: center; gap: 6px">
-      <span id="nDate" class="cz" style="font-size: 16px; letter-spacing: .34em; color: #8C86B0"></span>
-      <span id="nClock" class="cz" style="font-size: 190px; line-height: 1; font-weight: 500; color: #8C86B0"></span>
-      <span id="nMoon" class="row" style="gap: 10px; font-size: 18px; font-style: italic; color: #8C86B0"></span>
+      <span id="nDate" class="cz" style="font-size: 16px; letter-spacing: .2em; color: #64748B"></span>
+      <span id="nClock" class="cz" style="font-size: 180px; line-height: 1; font-weight: 600; letter-spacing: -.04em; color: #64748B"></span>
+      <span id="nMoon" class="row" style="gap: 10px; font-size: 18px; font-style: italic; color: #64748B"></span>
     </div>
-    <div id="nInfo" style="position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); display: flex; gap: 36px; align-items: center; padding: 14px 28px; border: 1px solid #2E2A48; border-radius: 999px; font-size: 18px; white-space: nowrap"></div>
-    <span id="nBattery" style="position: absolute; right: 28px; bottom: 24px; font-size: 14px; color: #8C86B0"></span>
+    <div id="nInfo" style="position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); display: flex; gap: 36px; align-items: center; padding: 14px 28px; border: 1px solid #1E293B; border-radius: 999px; font-size: 18px; white-space: nowrap; background: rgba(255,255,255,.02)"></div>
+    <span id="nBattery" style="position: absolute; right: 28px; bottom: 24px; font-size: 14px; color: #64748B"></span>
   </div>
 </div>
 
@@ -109,18 +123,15 @@ var CFG = (function () {
 })();
 var BOARD_KEY = CFG ? CFG.key : '';
 var API_URL = CFG ? CFG.api : '';
-var NIGHT_FROM = 23 * 60, NIGHT_TO = 6 * 60 + 30;   // night mode 23:00–06:30
+var NIGHT_FROM = 23 * 60, NIGHT_TO = 6 * 60 + 30;   // night mode 11:00pm–6:30am
 var REFRESH_MS = 120000;
+var THEME = 'light';   // 'dark' or 'light'. Change this one word to switch the look.
+document.body.className = THEME === 'light' ? 'light' : 'dark';
 
 // Background artwork (made with Higgsfield, see docs/design.md). Swap any of these for your own:
 // point ASSET_BASE at your own copy, or replace a single URL. Leave one '' to use plain colours.
 var ASSET_BASE = 'https://cdn.jsdelivr.net/gh/stewie1308-ui/FamilyDashboard@main/assets/art/';
-var ART = {
-  parchment: ASSET_BASE + 'parchment.png',       // the cream panels
-  nightSky: ASSET_BASE + 'night-sky.png',        // night mode
-  dayBg: ASSET_BASE + 'day-background.png',      // behind the daytime board (darkened)
-  corner: ASSET_BASE + 'corner.svg'              // gold flourish on the week panel
-};
+var ART = { parchment: '', nightSky: '', dayBg: '', corner: '' };   // artwork switched off for the modern look
 
 // Higgsfield icon set (bold filled glyphs, 1024 grid), tinted with currentColor.
 var HFICONS = {"dinner":"<g fill=\"currentColor\"><path fill-rule=\"evenodd\" d=\"M834 512a312 312 0 1 1-624 0 312 312 0 1 1 624 0Zm-78 0a234 234 0 1 0-468 0 234 234 0 1 0 468 0Z\"/><path d=\"M77 144a20 20 0 0 1 40 0v188h14V144a20 20 0 0 1 40 0v188h14V144a20 20 0 0 1 40 0v212c0 44-17 72-46 88v420a36 36 0 0 1-72 0V444c-29-16-30-44-30-88Z\"/><path d=\"M947 144v720a36 36 0 0 1-72 0V535h-23c-16 0-26-12-26-28V335c0-91 32-162 83-204 17-14 38-7 38 13Z\"/></g>","cat":"<g fill=\"currentColor\"><path d=\"M590 812C653 861 769 861 824 797C864 750 871 683 839 649C819 628 790 635 782 662C775 685 750 696 729 686C705 675 704 649 714 625C738 565 814 544 870 585C949 642 948 760 892 839C831 926 705 947 600 909C567 897 559 865 574 838Z\"/><path fill-rule=\"evenodd\" d=\"M234 82C238 69 250 70 261 80L365 169C422 150 502 150 560 170L667 80C679 70 691 73 694 88L724 266C751 311 754 355 735 396C717 436 680 462 635 478C659 532 690 597 706 664C723 731 724 794 705 850C695 883 673 910 635 918C594 928 546 925 515 921C484 925 438 928 397 919C363 924 321 924 287 913C238 897 219 859 225 808C232 742 259 686 286 634C311 584 325 532 328 480C267 465 220 437 198 393C179 354 184 307 207 266ZM339 311C319 311 304 328 304 350C304 372 319 389 339 389C359 389 374 372 374 350C374 328 359 311 339 311ZM587 311C567 311 552 328 552 350C552 372 567 389 587 389C607 389 622 372 622 350C622 328 607 311 587 311Z\"/></g>","car":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M94 326H264Q278 326 278 340V382Q278 396 264 396H224V475L257 483Q294 472 328 488L390 417Q400 405 416 405H449Q461 405 465 417L485 475H540Q554 475 564 485L588 509L850 552V526Q850 512 864 512H923Q938 512 938 527V635Q938 650 923 650H851Q825 704 766 704Q707 704 679 650H377Q347 714 278 714Q209 714 179 650H96Q82 650 82 636V608Q82 594 96 594H157Q157 529 198 497V396H94Q80 396 80 382V340Q80 326 94 326ZM278 558A42 42 0 1 0 278 642A42 42 0 1 0 278 558ZM766 561A39 39 0 1 0 766 639A39 39 0 1 0 766 561Z\"/>","candle":"<g fill=\"currentColor\"><path d=\"M720 214C694 195 690 168 705 145C717 127 741 119 754 105C765 93 765 80 758 69C783 73 801 91 800 112C799 141 771 155 752 167C737 177 737 188 747 199C759 213 736 226 720 214Z\"/><path fill-rule=\"evenodd\" d=\"M94 540L478 248Q511 222 544 248L665 342V274Q665 254 685 254H755Q775 254 775 274V427L930 548Q956 568 942 592Q935 606 914 606H839V895Q839 929 805 929H485V727C485 679 462 652 424 652C386 652 363 679 363 727V929H219Q185 929 185 895V606H111Q87 606 79 584Q70 558 94 540ZM614 628Q594 628 594 648V754Q594 774 614 774H720Q740 774 740 754V648Q740 628 720 628Z\"/></g>","bin":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M145 211 637 86Q654 82 670 90L832 166Q850 174 850 194V223H865Q903 223 903 261V340Q903 367 876 367H823L777 772Q828 794 841 847C856 906 813 953 757 953Q706 953 680 909L362 866Q335 862 330 832L247 338 149 291Q129 282 129 261V235Q129 216 145 211ZM807 270 795 319H855V270ZM208 259 279 292 770 225 722 202ZM758 827A38 38 0 1 0 758 903 38 38 0 1 0 758 827Z\"/>","sun":"<g fill=\"currentColor\"><circle cx=\"512\" cy=\"512\" r=\"222\"/><rect x=\"464\" y=\"77\" width=\"96\" height=\"160\" rx=\"48\"/><rect x=\"464\" y=\"787\" width=\"96\" height=\"160\" rx=\"48\"/><rect x=\"77\" y=\"464\" width=\"160\" height=\"96\" rx=\"48\"/><rect x=\"787\" y=\"464\" width=\"160\" height=\"96\" rx=\"48\"/><rect x=\"464\" y=\"77\" width=\"96\" height=\"160\" rx=\"48\" transform=\"rotate(45 512 512)\"/><rect x=\"464\" y=\"77\" width=\"96\" height=\"160\" rx=\"48\" transform=\"rotate(135 512 512)\"/><rect x=\"464\" y=\"77\" width=\"96\" height=\"160\" rx=\"48\" transform=\"rotate(225 512 512)\"/><rect x=\"464\" y=\"77\" width=\"96\" height=\"160\" rx=\"48\" transform=\"rotate(315 512 512)\"/></g>","moon":"<g fill=\"currentColor\"><path d=\"M552 81C288 67 80 264 80 510C80 751 275 944 516 944C679 944 825 853 897 715C905 699 888 683 873 692C817 725 757 741 693 741C504 741 351 588 351 399C351 281 412 173 558 107C574 100 570 82 552 81Z\"/><path d=\"M781 179C785 165 801 165 805 179L828 250C832 263 841 272 854 276L925 299C939 303 939 319 925 323L854 346C841 350 832 359 828 372L805 443C801 457 785 457 781 443L758 372C754 359 745 350 732 346L661 323C647 319 647 303 661 299L732 276C745 272 754 263 758 250Z\"/></g>","cloud":"<path fill=\"currentColor\" d=\"M256 768C157 768 77 688 77 589C77 490 157 410 256 410C272 410 288 412 303 416C319 310 408 232 516 232C633 232 729 324 734 440C747 437 761 435 775 435C870 435 947 509 947 602C947 694 873 768 781 768Z\"/>","rain":"<g fill=\"currentColor\"><path d=\"M253 607C155 607 76 530 76 435C76 345 144 271 232 262C260 157 353 85 462 85C579 85 678 166 702 276C723 267 747 262 771 262C869 262 948 339 948 435C948 530 869 607 771 607Z\"/><path d=\"M288 665C279 665 273 674 261 691C239 723 208 764 208 795C208 839 244 873 288 873C332 873 368 839 368 795C368 764 337 723 315 691C303 674 297 665 288 665Z\"/><path d=\"M512 731C503 731 497 740 485 757C463 789 432 830 432 861C432 905 468 939 512 939C556 939 592 905 592 861C592 830 561 789 539 757C527 740 521 731 512 731Z\"/><path d=\"M736 665C727 665 721 674 709 691C687 723 656 764 656 795C656 839 692 873 736 873C780 873 816 839 816 795C816 764 785 723 763 691C751 674 745 665 736 665Z\"/></g>","snow":"<g fill=\"currentColor\"><path d=\"M260 606C159 606 78 532 78 437C78 347 145 276 234 267C261 174 343 110 441 110C550 110 641 186 660 289C686 272 716 263 748 263C816 263 872 307 889 368C924 393 946 432 946 477C946 549 888 606 816 606Z\"/><g transform=\"translate(294 746)\"><rect x=\"-18\" y=\"-72\" width=\"36\" height=\"144\" rx=\"18\"/><rect x=\"-18\" y=\"-72\" width=\"36\" height=\"144\" rx=\"18\" transform=\"rotate(60)\"/><rect x=\"-18\" y=\"-72\" width=\"36\" height=\"144\" rx=\"18\" transform=\"rotate(120)\"/></g><g transform=\"translate(512 842)\"><rect x=\"-18\" y=\"-72\" width=\"36\" height=\"144\" rx=\"18\"/><rect x=\"-18\" y=\"-72\" width=\"36\" height=\"144\" rx=\"18\" transform=\"rotate(60)\"/><rect x=\"-18\" y=\"-72\" width=\"36\" height=\"144\" rx=\"18\" transform=\"rotate(120)\"/></g><g transform=\"translate(730 746)\"><rect x=\"-18\" y=\"-72\" width=\"36\" height=\"144\" rx=\"18\"/><rect x=\"-18\" y=\"-72\" width=\"36\" height=\"144\" rx=\"18\" transform=\"rotate(60)\"/><rect x=\"-18\" y=\"-72\" width=\"36\" height=\"144\" rx=\"18\" transform=\"rotate(120)\"/></g></g>","fog":"<g fill=\"currentColor\"><path d=\"M252 566C155 566 77 493 77 402C77 313 147 241 236 237C266 147 350 85 449 85C565 85 663 169 681 279C706 266 734 259 764 259C865 259 947 328 947 417C947 501 876 566 783 566Z\"/><rect x=\"119\" y=\"639\" width=\"786\" height=\"114\" rx=\"57\"/><rect x=\"177\" y=\"826\" width=\"670\" height=\"114\" rx=\"57\"/></g>","storm":"<g fill=\"currentColor\"><path d=\"M250 568C150 568 76 501 76 410C76 328 135 263 214 252C227 154 310 80 410 80C501 80 579 141 603 224C625 211 651 204 678 204C751 204 812 254 827 322C897 329 948 379 948 444C948 515 892 568 820 568Z\"/><path d=\"M460 624H624Q643 624 633 642L558 760H668Q692 760 675 779L469 938Q447 955 454 927L491 816H387Q368 816 377 798L440 637Q445 624 460 624Z\"/></g>","frost":"<g fill=\"currentColor\"><path d=\"M468 512V334L346 264Q318 248 334 220Q350 192 378 208L468 260V121A44 44 0 0 1 556 121V260L646 208Q674 192 690 220Q706 248 678 264L556 334V512Z\"/><path transform=\"rotate(60 512 512)\" d=\"M468 512V334L346 264Q318 248 334 220Q350 192 378 208L468 260V121A44 44 0 0 1 556 121V260L646 208Q674 192 690 220Q706 248 678 264L556 334V512Z\"/><path transform=\"rotate(120 512 512)\" d=\"M468 512V334L346 264Q318 248 334 220Q350 192 378 208L468 260V121A44 44 0 0 1 556 121V260L646 208Q674 192 690 220Q706 248 678 264L556 334V512Z\"/><path transform=\"rotate(180 512 512)\" d=\"M468 512V334L346 264Q318 248 334 220Q350 192 378 208L468 260V121A44 44 0 0 1 556 121V260L646 208Q674 192 690 220Q706 248 678 264L556 334V512Z\"/><path transform=\"rotate(240 512 512)\" d=\"M468 512V334L346 264Q318 248 334 220Q350 192 378 208L468 260V121A44 44 0 0 1 556 121V260L646 208Q674 192 690 220Q706 248 678 264L556 334V512Z\"/><path transform=\"rotate(300 512 512)\" d=\"M468 512V334L346 264Q318 248 334 220Q350 192 378 208L468 260V121A44 44 0 0 1 556 121V260L646 208Q674 192 690 220Q706 248 678 264L556 334V512Z\"/></g>","bus":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M260 77H764Q884 77 884 197V799Q884 852 832 865V915Q832 947 800 947H736Q704 947 704 915V869H320V915Q320 947 288 947H224Q192 947 192 915V865Q140 852 140 799V197Q140 77 260 77ZM294 141Q270 141 270 165V193Q270 217 294 217H730Q754 217 754 193V165Q754 141 730 141ZM232 269Q204 269 204 297V566Q204 594 232 594H792Q820 594 820 566V297Q820 269 792 269ZM264 683A48 48 0 1 0 264 779A48 48 0 1 0 264 683ZM760 683A48 48 0 1 0 760 779A48 48 0 1 0 760 683Z\"/>","fuel":"<g fill=\"currentColor\"><path fill-rule=\"evenodd\" d=\"M226 78H550Q622 78 622 150V858H658Q690 858 690 890V914Q690 946 658 946H110Q78 946 78 914V890Q78 858 110 858H146V158Q146 78 226 78ZM250 182Q234 182 234 198V366Q234 382 250 382H518Q534 382 534 366V198Q534 182 518 182Z\"/><path d=\"M600 438H654Q762 438 762 546V724Q762 772 810 772Q858 772 858 724V410H837Q813 410 813 386V310L733 230Q711 208 733 186L747 172Q769 150 791 172L925 306Q946 327 946 357V724Q946 860 810 860Q674 860 674 724V546Q674 526 654 526H600Z\"/></g>","alert":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M455 126C480 83 544 83 569 126L939 789C965 835 932 891 879 891H145C92 891 59 835 85 789ZM483 349C471 349 461 359 462 371L474 608C475 621 484 630 497 630H527C540 630 549 621 550 608L562 371C563 359 553 349 541 349ZM512 681A53 53 0 1 0 512 787A53 53 0 1 0 512 681Z\"/>"};
@@ -149,8 +160,8 @@ var ICONS = {
 function svg(name, color, size, sw) {
   if (HFICONS[name]) return '<svg width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="' + (HFVIEW[name] || '0 0 1024 1024') + '" style="color: ' + color +
     '; display: block; flex: none" aria-hidden="true">' + HFICONS[name] + '</svg>';
-  return '<svg width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="0 0 24 24" fill="none" stroke="' + color +
-    '" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[name] + '"></path></svg>';
+  return '<svg width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="0 0 24 24" fill="none" style="stroke: ' + color +
+    '; display: block; flex: none" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[name] + '"></path></svg>';
 }
 function art(name, color, size, sw) {
   if (ART[name]) return '<img src="' + ART[name] + '" width="' + (size || 24) + '" height="' + (size || 24) +
@@ -172,10 +183,14 @@ function parts(ms) {
 }
 function dayKey(ms) { var p = parts(ms); return p.year + '-' + p.month + '-' + p.day; }
 function isoKey(ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' }); }
-function hm(ms) { var p = parts(ms); return p.h + ':' + (p.m < 10 ? '0' : '') + p.m; }
+function h12(p) { return (p.h % 12 || 12) + ':' + (p.m < 10 ? '0' : '') + p.m; }
+function ampm(p) { return p.h < 12 ? 'am' : 'pm'; }
+function hm(ms) { var p = parts(ms); return h12(p) + ampm(p); }
+function to12(t) { var m = /^(\d+):(\d+)$/.exec(String(t)); if (!m) return t; var h = Number(m[1]); return (h % 12 || 12) + ':' + m[2] + (h < 12 ? 'am' : 'pm'); }
+function bigTime(ms) { var p = parts(ms); return h12(p) + '<span class="ap">' + ampm(p).toUpperCase() + '</span>'; }
 function short(ms) {
   return new Date(ms).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short', day: 'numeric', month: 'short',
-    hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).replace(/,/g, '');
+    hour: 'numeric', minute: '2-digit', hourCycle: 'h12' }).replace(/,/g, '').replace(/\s?([ap]m)/i, function (m, x) { return x.toLowerCase(); });
 }
 function minutesOfDay(ms) { var p = parts(ms); return p.h * 60 + p.m; }
 
@@ -221,7 +236,7 @@ function render() {
   if (night) { renderNight(now, p); return; }
 
   $('date').textContent = (p.weekday + ' · ' + p.day + ' ' + p.month).toUpperCase();
-  $('clock').textContent = hm(now);
+  $('clock').innerHTML = bigTime(now);
   $('battery').textContent = BATTERY;
   if (!DATA) return;
 
@@ -234,11 +249,11 @@ function render() {
 
   // Weather
   $('weather').innerHTML = (DATA.weather || []).map(function (w) {
-    return '<div class="box row" style="gap: 12px; padding: 10px 14px">' + svg(weatherIcon(w), '#F3E9D2', 38, 1.5) +
+    return '<div class="box row" style="gap: 12px; padding: 10px 14px">' + svg(weatherIcon(w), 'var(--text)', 38, 1.5) +
       '<div style="display: flex; flex-direction: column; min-width: 0">' +
-      '<span class="cz" style="font-size: 12px; letter-spacing: .2em; color: #C9B37E">' + esc(w.place) + '</span>' +
+      '<span class="cz" style="font-size: 12px; letter-spacing: .2em; color: var(--accent)">' + esc(w.place) + '</span>' +
       '<span class="cz" style="font-size: 25px; line-height: 1.1">' + w.temp + '°</span>' +
-      '<span class="muted" style="font-size: 15px">' + weatherWord(w) + ' · ' + w.max + '° / ' + w.min + '°</span></div></div>';
+      '<span class="muted" style="font-size: 14px; white-space: nowrap">' + weatherWord(w) + ' · ' + w.max + '° / ' + w.min + '°</span></div></div>';
   }).join('');
 
   renderDrive(now);
@@ -262,31 +277,31 @@ function renderDrive(now) {
     ('via ' + via + (d.delayMin > 1 ? ' · ' + d.delayMin + ' min slower than usual' : ' · normal traffic'));
   var note = [];
   if (d.frost != null) note.push('Frost ' + d.frost + '°: scrape the car (+5 min)');
-  if (d.sentAt) note.push('new route sent to ' + person('commuter').name + '’s phone ' + d.sentAt);
+  if (d.sentAt) note.push('new route sent to ' + person('commuter').name + '’s phone ' + to12(d.sentAt));
   el.innerHTML =
     '<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-radius: 12px; ' +
-      (alert ? 'border: 2px solid #D9574C; background: #2A1B2A' : 'border: 1px solid #4A4466') + '">' +
+      (alert ? 'border: 1px solid var(--alertline); background: var(--alertbg)' : 'border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow)') + '">' +
     '<div class="row" style="gap: 14px">' +
       '<span class="badge" style="background: #F3DDE7">' + svg(person('commuter').icon, person('commuter').color, 24) + '</span>' +
       '<div class="grow" style="display: flex; flex-direction: column">' +
         '<span style="font-size: 19px; font-weight: 500">' + esc(d.title) + (alert ? ' · new route' : '') + '</span>' +
-        '<span style="font-size: 15px; color: ' + (alert ? '#F2B3AC' : '#A9A2C6') + '">' + esc(sub) + '</span></div>' +
+        '<span style="font-size: 15px; color: ' + (alert ? 'var(--alerttext)' : 'var(--muted)') + '">' + esc(sub) + '</span></div>' +
       '<div style="display: flex; flex-direction: column; align-items: flex-end; flex: none">' +
         '<span class="cz" style="font-size: 28px; line-height: 1">' + d.liveMin + ' min</span>' +
-        (d.leaveBy ? '<span style="font-size: 15px; color: ' + (alert ? '#F2B3AC' : '#E0A84A') + '">Leave by ' + esc(d.leaveBy) + '</span>' : '') +
+        (d.leaveBy ? '<span style="font-size: 15px; color: ' + (alert ? 'var(--alerttext)' : 'var(--warn)') + '">Leave by ' + esc(d.leaveBy) + '</span>' : '') +
       '</div></div>' +
-    (note.length ? '<div class="row" style="gap: 8px; padding-top: 8px; border-top: 1px solid #4A4466; font-size: 15px; color: #DCD6F0">' +
-      svg('frost', '#9FC7E8', 16) + '<span>' + esc(note.join(' · ')) + '</span></div>' : '') +
+    (note.length ? '<div class="row" style="gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 15px; color: var(--text2)">' +
+      svg('frost', 'var(--accent)', 16) + '<span>' + esc(note.join(' · ')) + '</span></div>' : '') +
     '</div>';
 }
 
 function renderBins(now, mins) {
   var b = DATA.bins, el = $('binsTonight');
   if (!b || !b.tonight || mins < 17 * 60) { el.innerHTML = ''; return; }
-  el.innerHTML = '<div class="row" style="gap: 14px; padding: 14px 16px; border: 2px solid #C9A44C; border-radius: 12px">' +
+  el.innerHTML = '<div class="row" style="gap: 14px; padding: 14px 16px; border: 1px solid var(--warn); background: var(--surface); border-radius: 14px">' +
     '<span class="badge" style="background: #EFE4C6">' + svg('bin', '#7A5C12', 24) + '</span>' +
     '<div class="grow" style="display: flex; flex-direction: column">' +
-      '<span class="cz" style="font-size: 13px; letter-spacing: .22em; color: #C9B37E">BINS OUT TONIGHT</span>' +
+      '<span class="cz" style="font-size: 13px; letter-spacing: .22em; color: var(--accent)">BINS OUT TONIGHT</span>' +
       '<span style="font-size: 21px; font-weight: 500">' + esc(b.tonight.label) + '</span></div>' +
     '<span class="muted" style="font-size: 15px">collected tomorrow</span></div>';
 }
@@ -370,8 +385,8 @@ function renderWeek(now) {
 }
 
 function renderTrains(now) {
-  var t = DATA.trains, head = '<div class="row" style="gap: 8px">' + svg('bus', '#C9B37E', 20, 1.6) +
-    '<span class="cz" style="font-size: 12px; letter-spacing: .2em; color: #C9B37E">' + esc(String(DATA.trainStation || 'Station').toUpperCase()) + ' TRAINS</span></div>';
+  var t = DATA.trains, head = '<div class="row" style="gap: 8px">' + svg('bus', 'var(--accent)', 20, 1.6) +
+    '<span class="cz" style="font-size: 12px; letter-spacing: .2em; color: var(--accent)">' + esc(String(DATA.trainStation || 'Station').toUpperCase()) + ' TRAINS</span></div>';
   var body;
   if (!t) body = '<span class="muted">Train times unavailable</span>';
   else if (t.missingKey) body = '<span class="muted" style="font-size: 16px">Add your Transport NSW key to show train times</span>';
@@ -380,10 +395,10 @@ function renderTrains(now) {
     if (!list.length) body = '<span class="muted" style="font-size: 16px">No more trains listed</span>';
     else body = list.map(function (d, i) {
       var wait = Math.round((d.time - now) / 60000);
-      var late = d.delayMin > 1 ? ' <span style="color: #E0A84A; font-size: 13px">+' + d.delayMin + '</span>' : '';
+      var late = d.delayMin > 1 ? ' <span style="color: var(--warn); font-size: 13px">+' + d.delayMin + '</span>' : '';
       return '<div class="row" style="gap: 10px; align-items: baseline">' +
         '<span class="cz" style="font-size: ' + (i ? 20 : 30) + 'px; line-height: 1">' + hm(d.time) + '</span>' +
-        '<span style="font-size: ' + (i ? 14 : 16) + 'px; color: #E0A84A">' + (wait <= 1 ? 'due' : wait + ' min') + late + '</span>' +
+        '<span style="font-size: ' + (i ? 14 : 16) + 'px; color: var(--warn)">' + (wait <= 1 ? 'due' : wait + ' min') + late + '</span>' +
         '<span class="muted grow" style="font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right">' +
         esc(d.line) + ' ' + esc(d.destination) + (d.platform ? ' · P' + esc(d.platform) : '') + '</span></div>';
     }).join('');
@@ -392,14 +407,14 @@ function renderTrains(now) {
 }
 
 function renderFuel() {
-  var f = DATA.fuel, head = '<div class="row" style="gap: 8px">' + svg('fuel', '#C9B37E', 20, 1.6) +
-    '<span class="cz" style="font-size: 12px; letter-spacing: .2em; color: #C9B37E">CHEAPEST ' + esc(String(DATA.fuelLabel || 'U91').toUpperCase()) + ' NEARBY</span></div>';
+  var f = DATA.fuel, head = '<div class="row" style="gap: 8px">' + svg('fuel', 'var(--accent)', 20, 1.6) +
+    '<span class="cz" style="font-size: 12px; letter-spacing: .2em; color: var(--accent)">CHEAPEST ' + esc(String(DATA.fuelLabel || 'U91').toUpperCase()) + ' NEARBY</span></div>';
   var body;
   if (!f) body = '<span class="muted">Fuel prices unavailable</span>';
   else if (f.missingKey) body = '<span class="muted" style="font-size: 16px">Add your NSW FuelCheck keys to show fuel prices</span>';
   else body = (f.stations || []).map(function (s, i) {
     return '<div class="row" style="gap: 12px; align-items: baseline; font-size: 17px">' +
-      '<span class="cz" style="font-size: 13px; color: #C9B37E; width: 14px">' + (i + 1) + '</span>' +
+      '<span class="cz" style="font-size: 13px; color: var(--accent); width: 14px">' + (i + 1) + '</span>' +
       '<span class="grow" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">' + esc(s.name) + (s.area ? ' · ' + esc(s.area) : '') + '</span>' +
       (s.km != null ? '<span class="muted" style="font-size: 14px">' + s.km + ' km</span>' : '') +
       '<span class="cz" style="font-size: 20px; width: 78px; text-align: right">' + s.price.toFixed(1) + 'c</span></div>';
@@ -412,14 +427,14 @@ function uvWord(u) { return u >= 11 ? 'Extreme' : u >= 8 ? 'Very high' : u >= 6 
 function renderWxLine(now, mins) {
   var w = DATA.weather && DATA.weather[0], bits = [];
   if (w && w.rainPct != null && w.rainPct >= 20) {
-    bits.push(svg('rain', '#9FC7E8', 20) + '<span>Rain ' + Math.round(w.rainPct) + '% today' +
+    bits.push(svg('rain', 'var(--accent)', 20) + '<span>Rain ' + Math.round(w.rainPct) + '% today' +
       (w.rainMm >= 0.5 ? ' · ' + (Math.round(w.rainMm * 10) / 10) + ' mm' : '') + '</span>');
   }
   var sunsetMin = w && w.sunset ? Number(w.sunset.substr(11, 2)) * 60 + Number(w.sunset.substr(14, 2)) : 1080;
   if (w && w.uv != null && w.uv >= 3 && mins < sunsetMin) {
-    bits.push(svg('sun', '#E0A84A', 20) + '<span>UV ' + Math.round(w.uv) + ' ' + uvWord(w.uv) + ' · hat, sunscreen, shade</span>');
+    bits.push(svg('sun', 'var(--warn)', 20) + '<span>UV ' + Math.round(w.uv) + ' ' + uvWord(w.uv) + ' · hat, sunscreen, shade</span>');
   }
-  $('wxline').innerHTML = bits.length ? '<div class="row" style="gap: 18px; flex-wrap: wrap; padding: 8px 14px; border: 1px solid #4A4466; border-radius: 12px; font-size: 16px">' +
+  $('wxline').innerHTML = bits.length ? '<div class="row" style="gap: 18px; flex-wrap: wrap; padding: 8px 14px; border: 1px solid var(--border); background: var(--surface); border-radius: 14px; font-size: 15px">' +
     bits.map(function (b) { return '<span class="row" style="gap: 8px">' + b + '</span>'; }).join('') + '</div>' : '';
 }
 
@@ -434,7 +449,7 @@ function makeStars() {
     if (y > 160 && y < 520 && x > 280 && x < 1000) continue;
     var size = rnd() > .85 ? 3 : (rnd() > .5 ? 2 : 1), warm = rnd() > .88;
     html += '<span class="star" style="left:' + x + 'px;top:' + y + 'px;width:' + size + 'px;height:' + size +
-      'px;background:' + (warm ? '#C9A44C' : '#DCD6F0') + ';animation-delay:' + (rnd() * 6).toFixed(1) + 's"></span>';
+      'px;background:' + (warm ? '#C9A44C' : 'var(--text2)') + ';animation-delay:' + (rnd() * 6).toFixed(1) + 's"></span>';
   }
   $('stars').innerHTML = html;
 }
@@ -447,13 +462,13 @@ function moonPhase(ms) {
 function renderNight(now, p) {
   makeStars();
   $('nDate').textContent = (p.weekday + ' · ' + p.day + ' ' + p.month).toUpperCase();
-  $('nClock').textContent = hm(now);
-  $('nMoon').innerHTML = svg('moon', '#8C86B0', 20, 1.6) + '<span>' + moonPhase(now) + '</span>';
+  $('nClock').innerHTML = bigTime(now);
+  $('nMoon').innerHTML = svg('moon', '#64748B', 20, 1.6) + '<span>' + moonPhase(now) + '</span>';
   $('nBattery').textContent = BATTERY ? BATTERY + ' · wakes at 6:30' : 'Wakes at 6:30';
   var info = [];
   if (DATA && DATA.bins && (DATA.bins.tonight || (minutesOfDay(now) < NIGHT_TO && DATA.bins.today))) {
     var b = DATA.bins.tonight || DATA.bins.today;
-    info.push(svg('bin', '#A9A2C6', 18) + '<span>Bins out tonight: ' + esc(b.label.toLowerCase()) + '</span>');
+    info.push(svg('bin', 'var(--muted)', 18) + '<span>Bins out tonight: ' + esc(b.label.toLowerCase()) + '</span>');
   }
   if (DATA && DATA.calendar) {
     var tomorrow = dayKey(now + (minutesOfDay(now) >= NIGHT_FROM ? 864e5 : 0));
@@ -505,7 +520,7 @@ function battery() {
 }
 function applyArt() {
   if (ART.dayBg) $('day').style.background = 'linear-gradient(rgba(28,26,46,.55), rgba(28,26,46,.55)), url(' + ART.dayBg + ') center / cover';
-  if (ART.nightSky) $('night').style.background = '#0E0C1C url(' + ART.nightSky + ') center / cover';
+  if (ART.nightSky) $('night').style.background = '#05070D url(' + ART.nightSky + ') center / cover';
   var parch = document.querySelectorAll('.parch');
   for (var i = 0; i < parch.length; i++) if (ART.parchment) parch[i].style.background = '#F1E6CC url(' + ART.parchment + ') center / cover';
   if (ART.corner) {
@@ -523,11 +538,11 @@ setInterval(function () { var m = minutesOfDay(Date.now()); if (m === 4 * 60) lo
 
 // First run: ask for the board link.
 function showSetup() {
-  document.body.innerHTML = '<div style="max-width: 640px; margin: 80px auto; padding: 0 24px; font-family: Georgia, serif; color: #F3E9D2">' +
+  document.body.innerHTML = '<div style="max-width: 640px; margin: 80px auto; padding: 0 24px; font-family: Georgia, serif; color: var(--text)">' +
     '<h1 style="font-weight: 500">Family board setup</h1>' +
     '<p>Paste your board link (it ends in <b>/exec?k=</b> and your key), then tap Save.</p>' +
-    '<input id="lnk" style="width: 100%; box-sizing: border-box; font-size: 18px; padding: 12px; border-radius: 8px; border: 1px solid #4A4466">' +
-    '<p><button id="sv" style="font-size: 20px; padding: 12px 28px; border-radius: 8px; border: 0; background: #C9B37E; color: #1C1A2E">Save</button></p>' +
+    '<input id="lnk" style="width: 100%; box-sizing: border-box; font-size: 18px; padding: 12px; border-radius: 8px; border: 1px solid var(--border)">' +
+    '<p><button id="sv" style="font-size: 20px; padding: 12px 28px; border-radius: 8px; border: 0; background: var(--accent); color: #05070D">Save</button></p>' +
     '<p id="msg" style="color: #E8907F"></p></div>';
   document.getElementById('sv').onclick = function () {
     var v = document.getElementById('lnk').value.trim();
