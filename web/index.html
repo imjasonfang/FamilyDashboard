@@ -63,18 +63,20 @@
         </div>
         <div id="clock" class="cz" style="font-size: 120px; line-height: 1; font-weight: 600; letter-spacing: -.04em"></div>
       </div>
-      <div id="weather" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"></div>
+      <div id="weather" style="display: grid; grid-template-columns: 1fr; gap: 12px"></div>
       <div id="wxline"></div>
+      <div id="wxdays"></div>
       <div id="drive"></div>
       <div id="binsTonight"></div>
-      <div style="display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; overflow: hidden">
-        <div id="todayLabel" class="label">TODAY</div>
-        <div id="today" style="display: flex; flex-direction: column; gap: 10px"></div>
-      </div>
+      <div id="trains" class="box" style="flex: none; padding: 16px 18px; border-radius: 14px; display: flex; flex-direction: column; gap: 6px"></div>
     </section>
 
     <section class="col-r">
       <div id="f1"></div>
+      <div style="display: flex; flex-direction: column; gap: 10px; flex: none">
+        <div id="todayLabel" class="label">TODAY</div>
+        <div id="today" style="display: flex; flex-direction: column; gap: 10px"></div>
+      </div>
       <div id="weekPanel" class="parch" style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 18px 28px; border-radius: 16px; min-height: 0">
         <div class="row" style="justify-content: space-between; align-items: baseline">
           <h2 class="cz" style="margin: 0; font-size: 22px; font-weight: 700">The Week Ahead</h2>
@@ -86,10 +88,7 @@
           <span id="notices" style="margin-left: auto; color: var(--muted); text-align: right"></span>
         </div>
       </div>
-      <div class="row" style="gap: 14px; align-items: stretch">
-        <div id="trains" class="box" style="width: 300px; flex: none; padding: 16px 18px; border-radius: 14px; display: flex; flex-direction: column; gap: 6px"></div>
-        <div id="fuel" class="box grow" style="padding: 16px 18px; border-radius: 14px; display: flex; flex-direction: column; gap: 6px"></div>
-      </div>
+      <div id="fuel" class="box grow" style="padding: 16px 18px; border-radius: 14px; display: flex; flex-direction: column; gap: 6px"></div>
     </section>
   </div>
 
@@ -244,7 +243,7 @@ function render() {
   var show = DATA.show || {};
   $('trains').style.display = show.trains === false ? 'none' : 'flex';
   $('fuel').style.display = show.fuel === true ? 'flex' : 'none';
-  $('trains').style.flex = show.fuel === true ? '' : '1';
+  
   $('f1').style.display = show.f1 === false ? 'none' : '';
 
   // Weather
@@ -264,6 +263,7 @@ function render() {
   renderTrains(now);
   renderFuel();
   renderWxLine(now, mins);
+  renderWxDays(now);
   parchBg();
 }
 
@@ -391,16 +391,18 @@ function renderTrains(now) {
   if (!t) body = '<span class="muted">Train times unavailable</span>';
   else if (t.missingKey) body = '<span class="muted" style="font-size: 16px">Add your Transport NSW key to show train times</span>';
   else {
-    var list = (t.departures || []).filter(function (d) { return d.time > now - 30000; }).slice(0, 3);
-    if (!list.length) body = '<span class="muted" style="font-size: 16px">No more trains listed</span>';
+    // Only trains at least 10 minutes away (walk to the station).
+    var list = (t.departures || []).filter(function (d) { return d.time - now >= 10 * 60000; }).slice(0, 3);
+    if (!list.length) body = '<span class="muted" style="font-size: 16px">No trains 10+ min away</span>';
     else body = list.map(function (d, i) {
       var wait = Math.round((d.time - now) / 60000);
       var late = d.delayMin > 1 ? ' <span style="color: var(--warn); font-size: 13px">+' + d.delayMin + '</span>' : '';
-      return '<div class="row" style="gap: 10px; align-items: baseline">' +
+      return '<div style="display: flex; flex-direction: column; gap: 1px; padding: ' + (i ? '4px' : '0') + ' 0">' +
+        '<div class="row" style="gap: 10px; align-items: baseline">' +
         '<span class="cz" style="font-size: ' + (i ? 20 : 30) + 'px; line-height: 1">' + hm(d.time) + '</span>' +
-        '<span style="font-size: ' + (i ? 14 : 16) + 'px; color: var(--warn)">' + (wait <= 1 ? 'due' : wait + ' min') + late + '</span>' +
-        '<span class="muted grow" style="font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right">' +
-        esc(d.line) + ' ' + esc(d.destination) + (d.platform ? ' · P' + esc(d.platform) : '') + '</span></div>';
+        '<span style="font-size: ' + (i ? 14 : 16) + 'px; color: var(--warn)">' + wait + ' min' + late + '</span>' +
+        '<span class="muted grow" style="font-size: 13px; text-align: right">' + esc(d.line) + (d.platform ? ' · P' + esc(d.platform) : '') + '</span></div>' +
+        (d.arrive ? '<span class="muted" style="font-size: 13px">Arrives Town Hall <b style="color: var(--text2); font-weight: 600">' + hm(d.arrive) + '</b></span>' : '') + '</div>';
     }).join('');
   }
   $('trains').innerHTML = head + body;
@@ -436,6 +438,22 @@ function renderWxLine(now, mins) {
   }
   $('wxline').innerHTML = bits.length ? '<div class="row" style="gap: 18px; flex-wrap: wrap; padding: 8px 14px; border: 1px solid var(--border); background: var(--surface); border-radius: 14px; font-size: 15px">' +
     bits.map(function (b) { return '<span class="row" style="gap: 8px">' + b + '</span>'; }).join('') + '</div>' : '';
+}
+
+// Next 5 days (Open-Meteo daily values), shown under the rain/UV line.
+function renderWxDays(now) {
+  var w = DATA.weather && DATA.weather[0], days = (w && w.daily) || [];
+  days = days.slice(1, 6);
+  if (!days.length) { $('wxdays').innerHTML = ''; return; }
+  $('wxdays').innerHTML = '<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px">' + days.map(function (d) {
+    var ms = Date.parse(d.date + 'T12:00:00+11:00');
+    var dow = new Date(ms).toLocaleDateString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short' }).toUpperCase();
+    return '<div class="box" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border-radius: 12px">' +
+      '<span class="cz" style="font-size: 12px; letter-spacing: .14em; color: var(--accent)">' + dow + '</span>' +
+      svg(weatherIcon({ code: d.code, isDay: true }), 'var(--text)', 26, 1.5) +
+      '<span class="cz" style="font-size: 16px; line-height: 1.1">' + d.max + '°<span class="muted" style="font-size: 13px; font-weight: 500"> ' + d.min + '°</span></span>' +
+      '<span style="font-size: 12px; color: ' + (d.rain >= 40 ? 'var(--accent)' : 'var(--muted)') + '">' + (d.rain != null ? Math.round(d.rain) + '% rain' : '') + '</span></div>';
+  }).join('') + '</div>';
 }
 
 // ------------------------------------------------------------ night mode
