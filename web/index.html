@@ -168,7 +168,7 @@ function art(name, color, size, sw) {
   return svg(name, color, size, sw);
 }
 function svgFallback(n, c, s) { return svg(n, c, s); }
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&', '<': '<', '>': '>', '"': '"' }[c]; }); }
 function $(id) { return document.getElementById(id); }
 
 // ------------------------------------------------------------ time helpers (Sydney)
@@ -576,3 +576,36 @@ if (!CFG) showSetup();
 </script>
 </body>
 </html>
+
+<script>
+// Override the standalone fork's Week Ahead renderer with explicit all-day date spans.
+function renderWeek(now) {
+  var evs = (DATA.calendar && DATA.calendar.events) || [];
+  var dinners = DATA.dinners || {};
+  var html = '', first = null, last = null;
+  for (var i = 1; i <= 6; i++) {
+    var ms = now + i * 864e5, key = isoKey(ms), eventKey = dayKey(ms), p = parts(ms);
+    if (!first) first = p; last = p;
+    var chips = evs.filter(function (e) {
+      if (!e.allDay) return dayKey(e.start) === eventKey;
+      var startDay = e.startDay || isoKey(e.start);
+      var endDay = e.endDay || isoKey(e.end);
+      return startDay <= key && key < endDay;
+    }).slice(0, 4).map(function (e) {
+      var pp = person(e.who);
+      return '<span class="chip" style="background: ' + pp.tint + '">' + svg(pp.icon, pp.color, 18, 2) +
+        '<span class="ct">' + (e.allDay ? 'All day' : hm(e.start)) + '</span><span class="cn">' + esc(e.title) + '</span></span>';
+    }).join('');
+    html += '<div class="wk"><div class="d"><span class="dow">' + p.weekday.slice(0, 3).toUpperCase() +
+      '</span><span class="num">' + p.day + '</span></div><div style="min-width: 0">' + chips + '</div>' +
+      (dinners[isoKey(ms)] ? '<span class="dn">' + svg('dinner', '#8A6A3A', 18) + '<span style="overflow: hidden; text-overflow: ellipsis">' + esc(dinners[isoKey(ms)]) + '</span></span>' : '') +
+      '</div>';
+  }
+  $('week').innerHTML = html;
+  $('weekRange').textContent = first.day + ' – ' + last.day + ' ' + last.month;
+  var legendEl = $('legend');
+  if (legendEl) legendEl.style.display = 'none';
+  var n = DATA.notices || [];
+  $('notices').textContent = n.length ? 'Notices: ' + n.slice(0, 3).join(' · ') : '';
+}
+      </script>
