@@ -7,14 +7,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
   /* ===== GHIBLI THEME (start) ===== */
-  @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@300;400;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap');
   body.ghibli {
     --bg: #D9EBF1; --bg2: #F7F0DC; --surface: #FFFDF5; --surface2: #FAF4E6; --border: #E3D8BD;
     --text: #443B30; --text2: #5C5244; --muted: #8E8271; --accent: #4C7FA3; --accent2: #7C9A6D;
     --warn: #A8741B; --alertbg: #FBE7DD; --alertline: #C75B39; --alerttext: #A8492B;
     --chiptext: #443B30; --chipsub: #6E6353; --divider: #E9DFC8; --shadow: 0 8px 22px rgba(96,78,48,.14);
   }
-  body.ghibli, body.ghibli * { font-family: 'Gaegu', 'Segoe Print', 'Comic Sans MS', cursive !important; }
+  body.ghibli, body.ghibli * { font-family: 'Quicksand', sans-serif !important; }
   body.ghibli .box, body.ghibli .parch { border-radius: 22px !important; }
   body.ghibli .ev { border-radius: 18px; }
   body.ghibli #ghibli-week-deco { pointer-events: none; }
@@ -671,4 +671,4 @@ function renderWeek(now) {
   var n = DATA.notices || [];
   $('notices').textContent = n.length ? 'Notices: ' + n.slice(0, 3).join(' · ') : '';
 }
-      </script>
+</script>
