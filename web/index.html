@@ -329,9 +329,6 @@ function renderToday(now, mins) {
   var evening = mins >= 17 * 60;
   $('todayLabel').textContent = evening ? 'THIS EVENING' : 'TODAY';
   var today = dayKey(now), rows = [];
-  if (DATA.bins && DATA.bins.today && mins < 12 * 60) {
-    rows.push(evRow(DATA.bins.today.label, 'Bins', 'Today', '#7A5C12', '#EFE4C6', 'bin'));
-  }
   if (DATA.bins && DATA.bins.tomorrow && mins < 17 * 60) {
     rows.push(evRow(DATA.bins.tomorrow.label + ' out', 'Bins', 'Tonight', '#7A5C12', '#EFE4C6', 'bin'));
   }
@@ -497,8 +494,8 @@ function renderNight(now, p) {
   $('nMoon').innerHTML = svg('moon', '#64748B', 20, 1.6) + '<span>' + moonPhase(now) + '</span>';
   $('nBattery').textContent = BATTERY ? BATTERY + ' · wakes at 6:30' : 'Wakes at 6:30';
   var info = [];
-  if (DATA && DATA.bins && (DATA.bins.tonight || (minutesOfDay(now) < NIGHT_TO && DATA.bins.today))) {
-    var b = DATA.bins.tonight || DATA.bins.today;
+  if (DATA && DATA.bins && DATA.bins.tonight) {
+    var b = DATA.bins.tonight;
     info.push(svg('bin', 'var(--muted)', 18) + '<span>Bins out tonight: ' + esc(b.label.toLowerCase()) + '</span>');
   }
   if (DATA && DATA.calendar) {
