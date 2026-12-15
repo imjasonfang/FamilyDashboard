@@ -218,6 +218,14 @@ function weatherIcon(w) {
   if (c <= 1) return w.isDay ? 'sun' : 'moon';
   return 'cloud';
 }
+function temperatureReading(w, i, now) {
+  var o = i === 0 && DATA && DATA.weatherObservation;
+  var age = o ? now - o.at : Infinity;
+  return o && Number.isFinite(o.at) && Number.isFinite(o.temp) && age >= 0 && age <= 60 * 60000
+    ? { value: o.temp, label: 'BoM Observatory Hill · ' + hm(o.at) }
+    : { value: w.temp, label: 'Model estimate' };
+}
+
 function weatherWord(w) {
   var c = w.code;
   if (c >= 95) return 'Thunderstorms';
@@ -260,11 +268,12 @@ function render() {
   $('f1').style.display = show.f1 === false ? 'none' : '';
 
   // Weather
-  $('weather').innerHTML = (DATA.weather || []).map(function (w) {
+  $('weather').innerHTML = (DATA.weather || []).map(function (w, i) {
+    var reading = temperatureReading(w, i, now);
     return '<div class="box row" style="gap: 12px; padding: 10px 14px">' + svg(weatherIcon(w), 'var(--text)', 38, 1.5) +
       '<div style="display: flex; flex-direction: column; min-width: 0">' +
       '<span class="cz" style="font-size: 12px; letter-spacing: .2em; color: var(--accent)">' + esc(w.place) + '</span>' +
-      '<span class="cz" style="font-size: 25px; line-height: 1.1">' + w.temp + '°</span>' +
+      '<span class="cz" style="font-size: 25px; line-height: 1.1" data-temperature-source="' + esc(reading.label) + '">' + reading.value + '°</span>' +
       '<span class="muted" style="font-size: 14px; white-space: nowrap">' + weatherWord(w) + ' · ' + w.max + '° / ' + w.min + '°</span></div></div>';
   }).join('');
 
@@ -668,4 +677,4 @@ function renderWeek(now) {
   var n = DATA.notices || [];
   $('notices').textContent = n.length ? 'Notices: ' + n.slice(0, 3).join(' · ') : '';
 }
-</script>
+    </script>
